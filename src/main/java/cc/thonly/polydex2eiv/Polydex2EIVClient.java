@@ -1,17 +1,46 @@
 package cc.thonly.polydex2eiv;
 
-import cc.thonly.polydex2eiv.network.CustomBytePayload;
-import cc.thonly.polydex2eiv.network.CustomBytePayloadClient;
+import cc.thonly.polydex2eiv.network.ItemStackModifierSetPayload;
+import cc.thonly.polydex2eiv.network.ItemStackRemoverSetPayload;
+import cc.thonly.polydex2eiv.network.PolyMcItemStackSetPayload;
+import cc.thonly.polydex2eiv.network.StackActionPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class Polydex2EIVClient implements ClientModInitializer {
-    @SuppressWarnings("internal")
+
     @Override
     public void onInitializeClient() {
-        PayloadTypeRegistry.playS2C().register(CustomBytePayload.PACKET_ID, CustomBytePayload.CODEC);
-        ClientPlayNetworking.registerGlobalReceiver(CustomBytePayload.PACKET_ID, CustomBytePayloadClient.Receiver::receiveClient);
+        ClientPlayNetworking.registerGlobalReceiver(StackActionPayload.PACKET_ID, (payload, context) -> {
+
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(ItemStackModifierSetPayload.PACKET_ID, (payload, context) -> {
+            Polydex2EIV.ITEM_STACKS = new ArrayList<>();
+            List<ItemStack> stacks = payload.getItemStacks();
+            if (stacks != null) {
+                Polydex2EIV.ITEM_STACKS.addAll(stacks);
+            }
+        });
+        ClientPlayNetworking.registerGlobalReceiver(ItemStackRemoverSetPayload.PACKET_ID, (payload, context) -> {
+            Polydex2EIV.REMOVED_ITEM_STACKS = new ArrayList<>();
+            List<ItemStack> stacks = payload.getItemStacks();
+            if (stacks != null) {
+                Polydex2EIV.REMOVED_ITEM_STACKS.addAll(stacks);
+            }
+        });
+        ClientPlayNetworking.registerGlobalReceiver(PolyMcItemStackSetPayload.PACKET_ID, (payload, context) -> {
+            Polydex2EIV.POLY_MC_STACKS = new ArrayList<>();
+            List<ItemStack> stacks = payload.getItemStacks();
+            if (stacks != null) {
+                Polydex2EIV.POLY_MC_STACKS.addAll(stacks);
+            }
+        });
+
     }
 }

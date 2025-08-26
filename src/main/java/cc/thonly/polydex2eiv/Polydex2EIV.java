@@ -1,15 +1,15 @@
 package cc.thonly.polydex2eiv;
 
-import cc.thonly.polydex2eiv.network.CustomBytePayload;
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
+import cc.thonly.polydex2eiv.api.ItemViewRemoveModifier;
+import cc.thonly.polydex2eiv.api.ItemViewServerModifier;
+import cc.thonly.polydex2eiv.compat.Polydex2EIVCompatInit;
+import cc.thonly.polydex2eiv.network.*;
 import de.crafty.eiv.common.CommonEIVClient;
 import de.crafty.eiv.common.recipe.ItemViewRecipes;
 import eu.pb4.polydex.api.v1.recipe.PolydexEntry;
 import eu.pb4.polydex.api.v1.recipe.PolydexPageUtils;
 import eu.pb4.polydex.impl.PolydexImpl;
 import eu.pb4.polymer.core.api.other.PolymerScreenHandlerUtils;
-import eu.pb4.polymer.core.impl.networking.entry.PolymerItemEntry;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import eu.pb4.polymer.rsm.api.RegistrySyncUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -30,19 +30,22 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Field;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Slf4j
 @SuppressWarnings("unchecked")
 public class Polydex2EIV implements ModInitializer {
     public static final String MOD_ID = "polydex2eiv";
-    public static final Gson GSON = new Gson();
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public static boolean FORCE_MODE = true;
+    public static List<ItemStack> ITEM_STACKS = new ArrayList<>();
+    public static List<ItemStack> REMOVED_ITEM_STACKS = new ArrayList<>();
+    public static List<ItemStack> POLY_MC_STACKS = new ArrayList<>();
     private static MinecraftServer server;
-    private static final List<ItemStack> ITEM_STACKS = new LinkedList<>();
 
     @Override
     public void onInitialize() {
@@ -69,25 +72,12 @@ public class Polydex2EIV implements ModInitializer {
             log.error("Can't make reflection for EIV");
         }
 
-        CustomBytePayload.Receiver.register("on_click_eiv_stack_input", (player, command, data) -> {
-            String stringId = new String(data, StandardCharsets.UTF_8).intern();
-            Identifier id = Identifier.tryParse(stringId);
-            Item item = Registries.ITEM.get(id);
-            if (item == Items.AIR) {
-                return;
-            }
-            ItemStack itemStack = item.getDefaultStack();
-            PolydexEntry entry = (PolydexEntry) PolydexImpl.getEntry(itemStack);
-            if (entry == null) {
-                entry = PolydexImpl.ITEM_ENTRIES.nonEmptyById().get(id);
-            }
-            if (entry != null) {
-                PolydexPageUtils.openUsagesListUi(player, entry, null);
-            }
-        });
-
-        CustomBytePayload.Receiver.register("on_click_eiv_stack_result", (player, command, data) -> {
-            String stringId = new String(data, StandardCharsets.UTF_8).intern();
+        PayloadTypeRegistry.playS2C().register(StackActionPayload.PACKET_ID, StackActionPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(StackActionPayload.PACKET_ID, StackActionPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(StackActionPayload.PACKET_ID, (payload, context) -> {
+            ServerPlayerEntity player = context.player();
+            Action action = payload.action();
+            String stringId = payload.id();
             Identifier id = Identifier.of(stringId);
             Item item = Registries.ITEM.get(id);
             if (item == Items.AIR) {
@@ -99,12 +89,44 @@ public class Polydex2EIV implements ModInitializer {
                 entry = PolydexImpl.ITEM_ENTRIES.nonEmptyById().get(id);
             }
             if (entry != null) {
-                PolydexPageUtils.openRecipeListUi(player, entry, null);
+                if (action == Action.INPUT) {
+                    PolydexPageUtils.openUsagesListUi(player, entry, null);
+                } else if (action == Action.RESULT) {
+                    PolydexPageUtils.openRecipeListUi(player, entry, null);
+                }
             }
         });
 
-        PayloadTypeRegistry.playC2S().register(CustomBytePayload.PACKET_ID, CustomBytePayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(CustomBytePayload.PACKET_ID, CustomBytePayload.Receiver::receiveServer);
+        PayloadTypeRegistry.playS2C().register(ItemStackRemoverSetPayload.PACKET_ID, ItemStackRemoverSetPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(ItemStackRemoverSetPayload.PACKET_ID, ItemStackRemoverSetPayload.CODEC);
+
+        PayloadTypeRegistry.playS2C().register(PolyMcItemStackSetPayload.PACKET_ID, PolyMcItemStackSetPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(PolyMcItemStackSetPayload.PACKET_ID, PolyMcItemStackSetPayload.CODEC);
+
+        PayloadTypeRegistry.playC2S().register(ItemStackModifierSetPayload.PACKET_ID, ItemStackModifierSetPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(ItemStackModifierSetPayload.PACKET_ID, ItemStackModifierSetPayload.CODEC);
+
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            ServerPlayerEntity player = handler.getPlayer();
+
+            if (ServerPlayNetworking.canSend(player, ItemStackModifierSetPayload.PACKET_ID)) {
+                var stacks = ItemViewServerModifier.MODIFIER.invoker().get();
+                ItemStackModifierSetPayload itemStackModifierSetPayload = new ItemStackModifierSetPayload(stacks);
+                ServerPlayNetworking.send(player, itemStackModifierSetPayload);
+            }
+        });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            ServerPlayerEntity player = handler.getPlayer();
+
+            if (ServerPlayNetworking.canSend(player, ItemStackModifierSetPayload.PACKET_ID)) {
+                var stacks = ItemViewRemoveModifier.ITEM_STACK_REMOVER.invoker().get();
+                ItemStackRemoverSetPayload itemStackModifierSetPayload = new ItemStackRemoverSetPayload(stacks);
+                ServerPlayNetworking.send(player, itemStackModifierSetPayload);
+            }
+        });
+        PolydexRecipeViewImpl.bootstrap();
+        Polydex2EIVCompatInit.bootstrap();
+
     }
 
     public static Identifier id(String path) {
