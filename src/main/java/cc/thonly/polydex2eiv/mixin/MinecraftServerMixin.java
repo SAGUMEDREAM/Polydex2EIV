@@ -19,7 +19,6 @@ import java.net.Proxy;
 public class MinecraftServerMixin {
     @Inject(method = "<init>", at = @At("TAIL"))
     public void init(Thread serverThread, LevelStorage.Session session, ResourcePackManager dataPackManager, SaveLoader saveLoader, Proxy proxy, DataFixer dataFixer, ApiServices apiServices, WorldGenerationProgressListenerFactory worldGenerationProgressListenerFactory, CallbackInfo ci) {
-        MinecraftServer minecraftServer = (MinecraftServer) (Object) this;
-        Polydex2EIV.setServer(minecraftServer);
+
     }
 }

@@ -4,7 +4,7 @@ import cc.thonly.polydex2eiv.Polydex2EIV;
 import cc.thonly.polydex2eiv.network.Action;
 import cc.thonly.polydex2eiv.network.StackActionPayload;
 import cc.thonly.polydex2eiv.util.ClientPolymerItemUtils;
-import de.crafty.eiv.common.overlay.ItemViewOverlay;
+import de.crafty.eiv.common.overlay.itemlist.view.ItemViewOverlay;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import lombok.extern.slf4j.Slf4j;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -53,7 +53,7 @@ public class ItemViewOverlayMixin {
             cancellable = true
     )
     private static void invokeItemStack(ItemStack stack, ItemViewOverlay.ItemViewOpenType openType, CallbackInfo ci) {
-        if (ClientPolymerItemUtils.isPolyItem(stack) || Polydex2EIV.FORCE_MODE) {
+        if ((ClientPolymerItemUtils.isPolyItem(stack) || Polydex2EIV.FORCE_MODE)) {
             Optional<String> polymerStackIdOptional = ClientPolymerItemUtils.getPolymerStackId(stack);
             if (polymerStackIdOptional.isPresent()) {
                 String itemId = polymerStackIdOptional.get();
@@ -70,7 +70,7 @@ public class ItemViewOverlayMixin {
     @Inject(method = "openRecipeView",
             at = @At(
                     value = "INVOKE",
-                    target = "Lde/crafty/eiv/common/overlay/ItemViewOverlay$ItemViewOpenType$RecipeProvider;retrieveRecipes(Lnet/minecraft/item/ItemStack;)Ljava/util/List;"
+                    target = "Lde/crafty/eiv/common/overlay/itemlist/view/ItemViewOverlay$ItemViewOpenType$RecipeProvider;retrieveRecipes(Lnet/minecraft/item/ItemStack;)Ljava/util/List;"
             ),
             cancellable = true
     )

@@ -10,7 +10,7 @@ base {
     archivesName = project.archives_base_name
 }
 
-def packetfixerJar = files("libs/packetfixer-3.1.2-1.20.5-1.21.7-merged.jar")
+def packetfixerJar = files("libs/packetfixer-3.3.1-1.20.5-1.21.X-merged.jar")
 
 repositories {
     // Add repositories to retrieve artifacts from in here.
@@ -76,13 +76,13 @@ dependencies {
     modImplementation("eu.pb4:polymer-autohost:${polymer_version}")
     modImplementation("eu.pb4:polymer-networking:[${polymer_version}]")
 
-    modImplementation "maven.modrinth:eiv:2.5.3+${minecraft_version}"
+    modImplementation "maven.modrinth:eiv:4.1.0+${minecraft_version}"
     modImplementation include("eu.pb4:sgui:[${sgui_version}]")
 
     modImplementation packetfixerJar
 
     compileOnly 'org.projectlombok:lombok:1.18.34'
-    modCompileOnly 'maven.modrinth:polydex:1.5.0+1.21.5-rc2'
+    modCompileOnly 'maven.modrinth:polydex:1.6.0+1.21.6'
     modCompileOnly files('libs/PolyMc-5.7.0-rev.6a41cb5-dirty+1.21.7.jar')
     annotationProcessor 'org.projectlombok:lombok:1.18.34'
 

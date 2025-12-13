@@ -3,9 +3,13 @@
   "package": "cc.thonly.polydex2eiv.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ClientConnectionMixin",
     "FluidItemMixin",
     "ItemFiltersMixin",
-    "MinecraftServerMixin"
+    "MinecraftServerMixin",
+    "ServerCommonNetworkHandlerMixin",
+    "ServerPlayNetworkHandlerMixin",
+    "ServerPlayNetworkingMixin"
   ],
   "client": [
     "ItemViewOverlayMixin"

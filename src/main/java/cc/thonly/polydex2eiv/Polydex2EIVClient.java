@@ -1,11 +1,12 @@
 package cc.thonly.polydex2eiv;
 
-import cc.thonly.polydex2eiv.network.ItemStackModifierSetPayload;
-import cc.thonly.polydex2eiv.network.ItemStackRemoverSetPayload;
-import cc.thonly.polydex2eiv.network.PolyMcItemStackSetPayload;
-import cc.thonly.polydex2eiv.network.StackActionPayload;
+import cc.thonly.polydex2eiv.network.*;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.item.ItemStack;
 
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ import java.util.List;
 
 
 public class Polydex2EIVClient implements ClientModInitializer {
+
 
     @Override
     public void onInitializeClient() {

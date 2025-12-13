@@ -1,6 +1,6 @@
 package cc.thonly.polydex2eiv.network;
 
-import de.crafty.eiv.common.overlay.ItemViewOverlay;
+import de.crafty.eiv.common.overlay.itemlist.view.ItemViewOverlay;
 import lombok.Getter;
 
 import java.util.EnumMap;
