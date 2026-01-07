@@ -4,7 +4,7 @@ import cc.thonly.polydex2eiv.Polydex2EIV;
 import cc.thonly.polydex2eiv.api.ItemViewModifier;
 import cc.thonly.polydex2eiv.api.ItemViewRemoveModifier;
 import cc.thonly.polydex2eiv.util.ClientPolymerItemUtils;
-import de.crafty.eiv.common.overlay.itemlist.view.ItemFilters;
+import de.crafty.eiv.common.overlay.ItemFilters;
 import eu.pb4.polymer.core.api.client.ClientPolymerItem;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.item.ItemStack;

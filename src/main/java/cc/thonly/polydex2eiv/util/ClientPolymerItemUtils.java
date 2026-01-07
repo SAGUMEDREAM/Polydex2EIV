@@ -80,7 +80,7 @@ public class ClientPolymerItemUtils {
             return Optional.empty();
         }
         if (polymerStack.contains("id")) {
-            return polymerStack.getString("id");
+            return Optional.of(polymerStack.getString("id"));
         }
         return Optional.empty();
     }
@@ -96,7 +96,7 @@ public class ClientPolymerItemUtils {
             return Optional.empty();
         }
         if (polymerStack.contains("id")) {
-            return polymerStack.getString("id");
+            return Optional.of(polymerStack.getString("id"));
         }
         return Optional.empty();
     }
@@ -110,7 +110,7 @@ public class ClientPolymerItemUtils {
         if (!nbtCompound.contains(EIV_ITEM_ID)) {
             return Optional.empty();
         }
-        return nbtCompound.getString(EIV_ITEM_ID);
+        return Optional.ofNullable(nbtCompound.getString(EIV_ITEM_ID));
     }
 
     public static NbtComponent getCustomData(ItemStack itemStack) {

@@ -4,6 +4,7 @@ import de.crafty.eiv.common.network.payload.mode.ServerboundPickCheatmodeItemPay
 import io.netty.channel.ChannelFutureListener;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.network.PacketCallbacks;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 import net.minecraft.server.network.ServerCommonNetworkHandler;
@@ -31,7 +32,7 @@ public class ServerCommonNetworkHandlerMixin {
     }
 
     @Inject(method = "send", at = @At("HEAD"), cancellable = true)
-    public void cancelSend(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener, CallbackInfo ci) {
+    public void cancelSend(Packet<?> packet, PacketCallbacks callbacks, CallbackInfo ci) {
         if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
             return;
         }

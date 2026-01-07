@@ -121,20 +121,12 @@ public class Polydex2EIV implements ModInitializer {
             if (ServerPlayNetworking.canSend(player, JoinPayload.PACKET_ID)) {
                 ServerPlayNetworking.send(player, new JoinPayload());
             }
-        });
-
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            ServerPlayerEntity player = handler.getPlayer();
 
             if (ServerPlayNetworking.canSend(player, ItemStackModifierSetPayload.PACKET_ID)) {
                 var stacks = ItemViewServerModifier.MODIFIER.invoker().get();
                 ItemStackModifierSetPayload payload = new ItemStackModifierSetPayload(stacks);
                 ServerPlayNetworking.send(player, payload);
             }
-        });
-
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            ServerPlayerEntity player = handler.getPlayer();
 
             if (ServerPlayNetworking.canSend(player, ItemStackRemoverSetPayload.PACKET_ID)) {
                 List<ItemStack> stacks = ItemViewRemoveModifier.ITEM_STACK_REMOVER.invoker().get();
