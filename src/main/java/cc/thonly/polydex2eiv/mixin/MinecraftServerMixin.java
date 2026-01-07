@@ -1,6 +1,5 @@
 package cc.thonly.polydex2eiv.mixin;
 
-import cc.thonly.polydex2eiv.Polydex2EIV;
 import com.mojang.datafixers.DataFixer;
 import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.server.MinecraftServer;

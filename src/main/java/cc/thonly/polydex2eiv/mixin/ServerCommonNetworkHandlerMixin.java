@@ -48,7 +48,7 @@ public class ServerCommonNetworkHandlerMixin {
 
 
     @Inject(method = "send", at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/util/crash/CrashReportSection;add(Ljava/lang/String;Lnet/minecraft/util/crash/CrashCallable;)Lnet/minecraft/util/crash/CrashReportSection;"), cancellable = true)
-    public void cancelCatch(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener, CallbackInfo ci) {
+    public void cancelCatch(Packet<?> packet, PacketCallbacks callbacks, CallbackInfo ci) {
         ci.cancel();
     }
 }
